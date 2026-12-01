@@ -32,12 +32,11 @@ for (const directory of assetDirs) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), { recursive: true });
 }
 
-// The schema link is useful from the setup screen. Do not publish the editor's
-// email allowlist value in a public deployment; keep a generic setup placeholder.
+// Publish the schema used by the setup screen as a copy/paste-ready script.
+// Its allowlisted email is public; never put passwords or secret keys in this file.
 const schemaPath = path.join(root, 'supabase', 'schema.sql');
 if (fs.existsSync(schemaPath)) {
-  const publicSchema = fs.readFileSync(schemaPath, 'utf8')
-    .replace(/values \(lower\('[^']+'\)\)/i, "values (lower('REPLACE_WITH_YOUR_SUPABASE_AUTH_EMAIL'))");
+  const publicSchema = fs.readFileSync(schemaPath, 'utf8');
   const publicSchemaDir = path.join(output, 'supabase');
   fs.mkdirSync(publicSchemaDir, { recursive: true });
   fs.writeFileSync(path.join(publicSchemaDir, 'schema.sql'), publicSchema);

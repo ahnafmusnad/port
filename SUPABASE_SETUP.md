@@ -5,7 +5,7 @@ The project is configured to use the Supabase project URL and **publishable** ke
 ## One-time database setup
 
 1. In Supabase, create the admin account you will use to sign in under **Authentication → Users**. In **Authentication → Settings**, disable open public sign-ups for this portfolio admin.
-2. Open `supabase/schema.sql` and verify that the allowlist email at the bottom matches that account. It is prefilled with the email provided for this workspace. Run the file in **SQL Editor**.
+2. Open `supabase/schema.sql` (or the **Open schema.sql** link on the admin setup screen) and verify the allowlist email matches that account. It is prefilled with `ahnafabrarmusnad@gmail.com`. Paste the whole file into Supabase **SQL Editor** and click **Run**. The email in this public setup script is an identifier, not a password or database secret.
 3. Open `/admin` (or `/admin.html`) and sign in with the email and password for the account you created. The portfolio header also has an **admin ↗** link. On Vercel, `/admin` is a clean alias for the admin sign-in page.
 4. The first save creates the `main` content row. The public portfolio can read that row; only emails in `public.muzie_admins` can write it. The SQL enables Row Level Security and does not grant browser users access to a service-role credential.
 
