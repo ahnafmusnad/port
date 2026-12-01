@@ -43,14 +43,14 @@ function Loader({ palette, onReveal, onDone, runKey }) {
     const lens = paths.map(p => p.getTotalLength());
     paths.forEach((p, i) => { p.style.strokeDasharray = lens[i] + 1; p.style.strokeDashoffset = lens[i] + 1; });
 
-    // timing: constant-ish pen speed, short "lifts" between strokes
-    const SPEED = 0.62;          // px (svg units) per ms
-    const LIFT = 70;
-    const sched = []; let t = 380;
+    // Faster pen pacing keeps the complete intro to about 3–4 seconds.
+    const SPEED = 1.5;           // SVG units per ms
+    const LIFT = 24;
+    const sched = []; let t = 100;
     lens.forEach((L, i) => {
-      const dur = Math.max(140, L / SPEED);
+      const dur = Math.max(75, L / SPEED);
       sched.push([t, dur]);
-      t += dur + (i === lens.length - 2 ? 160 : LIFT);
+      t += dur + (i === lens.length - 2 ? 55 : LIFT);
     });
     const total = t;
     const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; // pen accel/decel
@@ -67,7 +67,7 @@ function Loader({ palette, onReveal, onDone, runKey }) {
       });
       setPct(Math.min(100, Math.round(el / total * 100)));
       if (el < total) raf = requestAnimationFrame(tick);
-      else if (!finished) { finished = true; setTimeout(exit, skipRef.current ? 50 : 450); }
+      else if (!finished) { finished = true; setTimeout(exit, skipRef.current ? 35 : 140); }
     };
     raf = requestAnimationFrame(tick);
 
@@ -79,7 +79,7 @@ function Loader({ palette, onReveal, onDone, runKey }) {
       const stripes = [...stripesRef.current.children];
       stripes.forEach((s, i) => s.animate(
         [{ transform: 'translateY(101%)' }, { transform: 'translateY(0)' }],
-        { duration: 650, delay: i * 55, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }));
+        { duration: 420, delay: i * 30, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }));
 
       // fly word to nav logo
       const logo = document.querySelector('.nav-logo');
@@ -94,13 +94,13 @@ function Loader({ palette, onReveal, onDone, runKey }) {
         onReveal && onReveal();
         stripes.forEach((s, i) => s.animate(
           [{ transform: 'translateY(0)' }, { transform: 'translateY(-101%)' }],
-          { duration: 750, delay: (stripes.length - 1 - i) * 50, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }));
-      }, 650 + stripes.length * 55);
+          { duration: 500, delay: (stripes.length - 1 - i) * 25, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' }));
+      }, 420 + stripes.length * 30);
       const fly = word.animate([
         { transform: 'translate(0,0) scale(1)' },
         { transform: `translate(${a.width * -.02}px, ${a.height * -.02}px) scale(1.04)`, offset: .22 },
         { transform: `translate(${dx}px, ${dy}px) scale(${sx})` },
-      ], { duration: 1250, delay: 250, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' });
+      ], { duration: 1000, delay: 50, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' });
       fly.onfinish = () => { onDone && onDone(); };
     }
     return () => cancelAnimationFrame(raf);
