@@ -3,8 +3,17 @@
 
 function MuzieSVG({ id, strokesRef, strokeW = 50, color = 'currentColor' }) {
   const M = window.MUZIE;
+  const name = window.SITE?.name || 'Muzie';
+  if (name !== 'Muzie') {
+    return (
+      <svg viewBox="0 0 700 250" role="img" aria-label={name}>
+        <text x="350" y="178" textAnchor="middle" textLength="660" lengthAdjust="spacingAndGlyphs"
+          fill={color} fontFamily="Bricolage Grotesque, Helvetica Neue, sans-serif" fontSize="168" fontWeight="800" letterSpacing="-8">{name}</text>
+      </svg>
+    );
+  }
   return (
-    <svg viewBox={M.viewBox} aria-label="Muzie">
+    <svg viewBox={M.viewBox} role="img" aria-label={name}>
       <defs>
         <mask id={id} maskUnits="userSpaceOnUse" x="-50" y="0" width="800" height="420">
           {M.strokes.map((d, i) => (

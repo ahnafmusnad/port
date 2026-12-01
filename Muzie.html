@@ -20,7 +20,10 @@
 <script src="lib/matter.min.js"></script>
 <script src="image_slot.js"></script>
 <script src="js/muzie-glyph.js"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="js/supabase-config.js"></script>
 <script src="js/content.js"></script>
+<script src="js/site-store.js"></script>
 <script type="text/babel" src="js/tweaks_panel.jsx"></script>
 <script type="text/babel" src="js/loader.jsx"></script>
 <script type="text/babel" src="js/hero-toybox.jsx"></script>
@@ -58,11 +61,11 @@ function Cursor() {
 function Clock() {
   const [t, setT] = React.useState(new Date());
   React.useEffect(() => { const i = setInterval(() => setT(new Date()), 1000 * 15); return () => clearInterval(i); }, []);
-  return <span className="nav-clock mono">{t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} local</span>;
+  return <span className="nav-clock mono">{t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} {window.SITE.location || 'local'}</span>;
 }
 
 function App() {
-  const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
+  const [t, setTweak] = useTweaks({ ...TWEAK_DEFAULTS, ...(window.MUZIE_STATE?.prefs || {}) });
   const palette = window.PALETTES[t.palette] || window.PALETTES.candy;
   const [runKey, setRunKey] = React.useState(0);
   const [loading, setLoading] = React.useState(t.showLoader);
@@ -75,6 +78,13 @@ function App() {
     document.documentElement.style.setProperty('--ink', palette.ink);
   }, [palette]);
 
+  React.useEffect(() => {
+    document.title = `${window.SITE.name || 'Portfolio'} — portfolio`;
+    const persistPrefs = e => window.MuzieStore?.updatePreferences(e.detail);
+    window.addEventListener('tweakchange', persistPrefs);
+    return () => window.removeEventListener('tweakchange', persistPrefs);
+  }, []);
+
   const replay = () => { setOpenId(null); setRevealed(false); setLoading(true); setRunKey(k => k + 1); };
   const open = (id, x, y) => { setOrigin({ x: x ?? innerWidth / 2, y: y ?? innerHeight / 2 }); setOpenId(id); };
 
@@ -83,13 +93,14 @@ function App() {
   return (
     <>
       <header className="nav">
-        <a href="#" className={'nav-logo' + (!loading ? ' on' : '')} onClick={e => { e.preventDefault(); setOpenId(null); }} data-cursor="home" aria-label="Muzie home">
+        <a href="#" className={'nav-logo' + (!loading ? ' on' : '')} onClick={e => { e.preventDefault(); setOpenId(null); }} data-cursor="home" aria-label={window.SITE.name + ' home'}>
           <MuzieSVG id="muzie-logo" strokeW={60} />
         </a>
         <div className="nav-right">
           <span className="nav-status mono"><i /><span className="t">{window.SITE.available}</span></span>
           <Clock />
-          <button className="nav-hi" onClick={e => open('contact', e.clientX, e.clientY)} data-cursor="hi!">say hi</button>
+          <a className="nav-admin" href="admin.html" data-cursor="manage">manage ↗</a>
+          <button className="nav-hi" onClick={e => open('contact', e.clientX, e.clientY)} data-cursor="hi!">{window.SITE.ctaLabel}</button>
         </div>
       </header>
 
@@ -119,14 +130,19 @@ function App() {
         </TweakSection>
         <TweakSection label="Intro">
           <TweakToggle label="Play loader on load" value={t.showLoader} onChange={v => setTweak('showLoader', v)} />
-          <TweakButton label="Replay ‘Muzie’ writing" onClick={replay} />
+          <TweakButton label={'Replay “' + window.SITE.name + '” writing'} onClick={replay} />
         </TweakSection>
       </TweaksPanel>
     </>
   );
 }
 
-ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+const appRoot = ReactDOM.createRoot(document.getElementById('root'));
+appRoot.render(<div className="site-boot mono">opening your portfolio…</div>);
+const localPreview = new URLSearchParams(window.location.search).get('local') === '1';
+(localPreview ? Promise.resolve() : window.MuzieStore.loadCloud())
+  .catch(error => console.warn('Using the saved portfolio cache:', error))
+  .finally(() => appRoot.render(<App />));
 </script>
 </body>
 </html>

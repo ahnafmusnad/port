@@ -20,6 +20,7 @@ body {
   -webkit-font-smoothing: antialiased;
   transition: background .5s, color .5s;
 }
+.site-boot { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; background: var(--bg); color: var(--ink); font-size: 11px; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 a { color: inherit; }
 .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
@@ -41,7 +42,7 @@ body::after {
 .nav-logo { display: block; width: 104px; height: 44px; opacity: 0; }
 .nav-logo svg { width: 100%; height: 100%; overflow: visible; }
 .nav-logo.on { opacity: 1; }
-.nav-right { white-space: nowrap; display: flex; align-items: center; gap: 18px; }
+.nav-right { white-space: nowrap; display: flex; align-items: center; gap: 14px; }
 .nav-status { display: flex; align-items: center; gap: 8px; }
 .nav-status i { width: 8px; height: 8px; border-radius: 50%; background: #22c993; box-shadow: 0 0 0 0 #22c99388; animation: ping 2s infinite; }
 @keyframes ping { 0% { box-shadow: 0 0 0 0 #22c99399; } 80%,100% { box-shadow: 0 0 0 10px #22c99300; } }
@@ -51,6 +52,11 @@ body::after {
   transition: transform .3s var(--ease-out);
 }
 .nav-hi:hover { transform: rotate(-4deg) scale(1.06); }
+.nav-admin {
+  color: inherit; text-decoration: none; font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: .04em; opacity: .62; padding: 8px 2px; transition: opacity .2s, transform .25s var(--ease-out);
+}
+.nav-admin:hover { opacity: 1; transform: translateY(-2px); }
 @media (max-width: 640px) { .nav-status .t, .nav-clock { display: none; } }
 
 /* ───────── LOADER ───────── */

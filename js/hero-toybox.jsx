@@ -6,6 +6,7 @@ function HeroToybox({ palette, onOpen, active }) {
   const layerRef = React.useRef(null);
   const apiRef = React.useRef({});
   const S = window.SITE;
+  const roles = S.roles.length ? S.roles : [S.name || 'maker'];
 
   React.useEffect(() => {
     if (!active) return;
@@ -41,7 +42,13 @@ function HeroToybox({ palette, onOpen, active }) {
       if (kind === 'section') {
         const fs = unit * (mobile ? .52 : .56);
         el.className = 'toy toy-section';
-        el.innerHTML = `<span class="toy-ix mono">0${S.sections.findIndex(s => s.id === id) + 1}</span><span class="toy-label">${label}</span>`;
+        const ix = document.createElement('span');
+        ix.className = 'toy-ix mono';
+        ix.textContent = '0' + (S.sections.findIndex(s => s.id === id) + 1);
+        const text = document.createElement('span');
+        text.className = 'toy-label';
+        text.textContent = label;
+        el.append(ix, text);
         el.style.fontSize = fs + 'px';
         el.style.visibility = 'hidden';
         layer.appendChild(el);
@@ -73,7 +80,7 @@ function HeroToybox({ palette, onOpen, active }) {
     const timers = [];
     S.sections.forEach((s, i) => {
       timers.push(setTimeout(() => {
-        const [c, fg] = cols[s.id];
+        const [c, fg] = cols[s.id] || cols.about;
         addToy({ kind: 'section', label: s.label.toLowerCase(), id: s.id, x: W * (.15 + Math.random() * .7), y: -120 - i * 30, color: c, fg });
       }, 250 + i * 160));
     });
@@ -181,17 +188,17 @@ function HeroToybox({ palette, onOpen, active }) {
   return (
     <div className="hero hero-toybox" ref={wrapRef}>
       <div className="tb-copy">
-        <div className="tb-hello mono">( hello, world — I’m )</div>
-        <h1 className="tb-name">Muzie<span className="tb-dot" /></h1>
+        <div className="tb-hello mono">{S.greeting}</div>
+        <h1 className="tb-name">{S.name}<span className="tb-dot" /></h1>
         <p className="tb-line">{S.headline.join(' ')}</p>
         <div className="tb-hint mono">
-          <span>↓ drag · throw · tap a toy to open it · tap anywhere for more</span>
-          <button className="tb-shake mono" onClick={() => apiRef.current.shake && apiRef.current.shake()}>shake it ↯</button>
+          <span>{S.heroHint}</span>
+          <button className="tb-shake mono" onClick={() => apiRef.current.shake && apiRef.current.shake()}>{S.heroAction}</button>
         </div>
       </div>
       <div className="tb-photo">
-        <image-slot id="photo-toybox" shape="circle" placeholder="your photo"></image-slot>
-        <RingText text={`${S.roles.join(' ✱ ')} ✱ `} />
+        <image-slot id="photo-toybox" src={window.MuzieStore?.getMedia('photo-toybox')} shape="circle" placeholder="your photo"></image-slot>
+          <RingText text={`${roles.join(' ✱ ')} ✱ `} />
       </div>
       <div className="toy-layer" ref={layerRef} />
     </div>

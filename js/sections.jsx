@@ -4,11 +4,20 @@ function Reveal({ i = 0, children, className = '', style }) {
   return <div className={'reveal ' + className} style={{ transitionDelay: 350 + i * 70 + 'ms', ...style }}>{children}</div>;
 }
 
+function safeContentHref(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw, window.location.href);
+    return ['https:', 'http:', 'mailto:', 'tel:'].includes(parsed.protocol) ? raw : '';
+  } catch (_) { return ''; }
+}
+
 function AboutBody() {
   const A = window.SITE.about;
   return (
     <div className="sx-about">
-      <Reveal i={0} className="sx-about-photo"><image-slot id="photo-about" shape="rounded" radius="28" placeholder="portrait / candid shot"></image-slot></Reveal>
+      <Reveal i={0} className="sx-about-photo"><image-slot id="photo-about" src={window.MuzieStore?.getMedia('photo-about')} shape="rounded" radius="28" placeholder="portrait / candid shot"></image-slot></Reveal>
       <div>
         <Reveal i={1}><p className="sx-lead">{A.intro}</p></Reveal>
         {A.paras.map((p, i) => <Reveal key={i} i={2 + i}><p className="sx-p">{p}</p></Reveal>)}
@@ -69,8 +78,9 @@ function ProjectsBody() {
     <div className="sx-proj">
       <div className="sx-proj-list">
         {list.map((p, i) => (
-          <Reveal key={i} i={i}>
-            <a href="#" className={'sx-proj-row' + (hov === i ? ' on' : '')} onMouseEnter={() => setHov(i)} onClick={e => e.preventDefault()} data-cursor="view">
+          <Reveal key={p.id || i} i={i}>
+            <a href={safeContentHref(p.url) || '#'} target={safeContentHref(p.url) ? '_blank' : undefined} rel={safeContentHref(p.url) ? 'noreferrer' : undefined}
+             className={'sx-proj-row' + (hov === i ? ' on' : '')} onMouseEnter={() => setHov(i)} onClick={e => { if (!safeContentHref(p.url)) e.preventDefault(); }} data-cursor="view">
               <span className="mono">{p.year}</span>
               <h3>{p.name}</h3>
               <span className="sx-tags">{p.tags.map(t => <i key={t} className="mono">{t}</i>)}</span>
@@ -80,8 +90,8 @@ function ProjectsBody() {
       </div>
       <Reveal i={2} className="sx-proj-preview">
         {list.map((p, i) => (
-          <div key={i} className={'sx-proj-shot' + (hov === i ? ' on' : '')}>
-            <image-slot id={'project-' + i} shape="rounded" radius="20" placeholder={p.name + ' — screenshot'}></image-slot>
+          <div key={p.id || i} className={'sx-proj-shot' + (hov === i ? ' on' : '')}>
+            <image-slot id={'project-' + (p.id || i)} src={window.MuzieStore?.getMedia('project-' + (p.id || i))} shape="rounded" radius="20" placeholder={p.name + ' — screenshot'}></image-slot>
             <p className="sx-proj-desc">{p.desc}</p>
           </div>
         ))}
@@ -96,7 +106,8 @@ function BlogBody() {
     <div className="sx-blog">
       {posts.map((p, i) => (
         <Reveal key={i} i={i}>
-          <a href="#" onClick={e => e.preventDefault()} className={'sx-post' + (i === 0 ? ' big' : '')} data-cursor="read">
+          <a href={safeContentHref(p.url) || '#'} target={safeContentHref(p.url) ? '_blank' : undefined} rel={safeContentHref(p.url) ? 'noreferrer' : undefined}
+             onClick={e => { if (!safeContentHref(p.url)) e.preventDefault(); }} className={'sx-post' + (i === 0 ? ' big' : '')} data-cursor="read">
             <div className="sx-post-meta mono"><span>{p.date}</span><span>{p.tag}</span><span>{p.mins} min</span></div>
             <h3>{p.title}</h3>
             <span className="sx-post-arr">↗</span>
@@ -134,12 +145,36 @@ function ContactBody() {
       </Reveal>
       <div className="sx-links">
         {C.links.map((l, i) => (
-          <Reveal key={l.label} i={1 + i}>
-            <a href="#" onClick={e => e.preventDefault()} className="sx-link">
+          <Reveal key={l.label + i} i={1 + i}>
+            <a href={safeContentHref(l.url) || '#'} target={safeContentHref(l.url) ? '_blank' : undefined} rel={safeContentHref(l.url) ? 'noreferrer' : undefined}
+               onClick={e => { if (!safeContentHref(l.url)) e.preventDefault(); }} className="sx-link">
               <span>{l.label}</span><span className="mono">{l.handle}</span><span>↗</span>
             </a>
           </Reveal>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function CustomSectionBody({ sectionId }) {
+  const section = (window.SITE.customSections || []).find(item => item.id === sectionId);
+  if (!section) return null;
+  return (
+    <div className="sx-custom">
+      {section.intro && <Reveal i={0}><p className="sx-lead">{section.intro}</p></Reveal>}
+      <div className="sx-custom-grid">
+        {section.items.map((item, i) => {
+          const href = safeContentHref(item.url);
+          return (
+            <Reveal key={item.id || i} i={i} className="sx-custom-card">
+              <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+              {href && <a href={href} target="_blank" rel="noreferrer">Explore ↗</a>}
+            </Reveal>
+          );
+        })}
       </div>
     </div>
   );
@@ -178,8 +213,8 @@ function Panel({ openId, origin, palette, onClose, onGo }) {
   const idx = S.sections.findIndex(s => s.id === shown);
   const sec = S.sections[idx];
   const next = S.sections[(idx + 1) % S.sections.length];
-  const [bg, fg] = palette.colors[shown];
-  const Body = SECTION_BODIES[shown];
+  const [bg, fg] = palette.colors[shown] || palette.colors.about;
+  const Body = SECTION_BODIES[shown] || CustomSectionBody;
   return (
     <section ref={ref} className={'panel' + (isOpen ? ' open' : ' closing')} data-screen-label={'Panel ' + sec.label}
       style={{ '--pbg': bg, '--pfg': fg, '--px': origin.x + 'px', '--py': origin.y + 'px' }}>
@@ -189,7 +224,7 @@ function Panel({ openId, origin, palette, onClose, onGo }) {
           <Reveal i={0}><h2 className="panel-title"><span className="ix">0{idx + 1}</span>{sec.word}</h2></Reveal>
           <Reveal i={1}><p className="panel-blurb mono">{sec.blurb}</p></Reveal>
         </div>
-        <Body palette={palette} />
+        <Body palette={palette} sectionId={shown} />
         <div className="panel-foot">
           <span className="mono">next up</span>
           <button className="panel-next" onClick={e => onGo(next.id, e.clientX, e.clientY)} data-cursor="next">{next.word} →</button>
