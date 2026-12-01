@@ -1,0 +1,40 @@
+# Supabase setup for Muzie Content Studio
+
+The project is configured to use the Supabase project URL and **publishable** key provided for this workspace. The publishable key is meant to be included in browser code; it is not an admin credential. Never put a `service_role` or secret key in this repository.
+
+## One-time database setup
+
+1. In Supabase, create the admin account you will use to sign in under **Authentication → Users**. In **Authentication → Settings**, disable open public sign-ups for this portfolio admin.
+2. Open `supabase/schema.sql` and verify that the allowlist email at the bottom matches that account. It is prefilled with the email provided for this workspace. Run the file in **SQL Editor**.
+3. Start the site and visit `/admin.html`. Sign in with the email and password for the account you created.
+4. The first save creates the `main` content row. The public portfolio can read that row; only emails in `public.muzie_admins` can write it. The SQL enables Row Level Security and does not grant browser users access to a service-role credential.
+
+If you need to add another editor later, create their Auth user, then add their lower-case email from the SQL Editor:
+
+```sql
+insert into public.muzie_admins (email)
+values (lower('editor@example.com'))
+on conflict (email) do nothing;
+```
+
+To remove an editor, delete their allowlist row in the SQL Editor.
+
+## Vercel environment variables
+
+In Vercel **Project → Settings → Environment Variables**, add these two names for Production, Preview, and Development:
+
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY`
+
+The static build injects them into the browser config. The publishable key is intentionally public; do not add a `service_role` key. Redeploy after changing the variables.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000
+```
+
+- Portfolio: `http://localhost:8000/`
+- Admin: `http://localhost:8000/admin.html`
+
+The dashboard syncs its content, theme preferences, and compressed images to Supabase after sign-in. The site fetches the public content row on load and keeps a browser-local cache for offline fallback. A local-only mode remains available if Supabase is temporarily unavailable.

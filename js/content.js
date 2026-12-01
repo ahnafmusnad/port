@@ -6,7 +6,13 @@ window.SITE = {
   roles: ['designer', 'developer', 'storyteller', 'tinkerer'],
   location: 'Planet Earth',
   available: 'open to new things',
+  ctaLabel: 'say hi',
+  greeting: '( hello, world — I’m )',
   headline: ['I design, build', '& break things', 'for the internet.'],
+  tagline: 'who makes things for the internet.',
+  heroHint: '↓ drag · throw · tap a toy to open it · tap anywhere for more',
+  heroAction: 'shake it ↯',
+  orbitHint: 'drag or scroll to spin · hover a planet',
 
   sections: [
     { id: 'about',        label: 'About',        word: 'about me',     blurb: 'who I am, in a nutshell' },
@@ -49,29 +55,31 @@ window.SITE = {
   learning: ['Rust', 'Shaders', 'Japanese'],
 
   projects: [
-    { name: 'Project One', year: '2026', tags: ['web app', 'react'], desc: 'A short line about what it does.' },
-    { name: 'Project Two', year: '2025', tags: ['brand', 'motion'], desc: 'A short line about what it does.' },
-    { name: 'Project Three', year: '2025', tags: ['mobile', 'ux'], desc: 'A short line about what it does.' },
-    { name: 'Project Four', year: '2024', tags: ['open source'], desc: 'A short line about what it does.' },
-    { name: 'Project Five', year: '2023', tags: ['experiment', 'webgl'], desc: 'A short line about what it does.' },
+    { id: 'project-one', name: 'Project One', year: '2026', tags: ['web app', 'react'], desc: 'A short line about what it does.', url: '' },
+    { id: 'project-two', name: 'Project Two', year: '2025', tags: ['brand', 'motion'], desc: 'A short line about what it does.', url: '' },
+    { id: 'project-three', name: 'Project Three', year: '2025', tags: ['mobile', 'ux'], desc: 'A short line about what it does.', url: '' },
+    { id: 'project-four', name: 'Project Four', year: '2024', tags: ['open source'], desc: 'A short line about what it does.', url: '' },
+    { id: 'project-five', name: 'Project Five', year: '2023', tags: ['experiment', 'webgl'], desc: 'A short line about what it does.', url: '' },
   ],
 
   posts: [
-    { date: 'Nov 2026', title: 'Your latest blog post title goes here', mins: 6, tag: 'design' },
-    { date: 'Sep 2026', title: 'What I learned shipping my first product', mins: 9, tag: 'career' },
-    { date: 'Jul 2026', title: 'A love letter to tiny interactions', mins: 4, tag: 'ux' },
-    { date: 'Mar 2026', title: 'Notes on building in public', mins: 7, tag: 'life' },
+    { date: 'Nov 2026', title: 'Your latest blog post title goes here', mins: 6, tag: 'design', url: '' },
+    { date: 'Sep 2026', title: 'What I learned shipping my first product', mins: 9, tag: 'career', url: '' },
+    { date: 'Jul 2026', title: 'A love letter to tiny interactions', mins: 4, tag: 'ux', url: '' },
+    { date: 'Mar 2026', title: 'Notes on building in public', mins: 7, tag: 'life', url: '' },
   ],
+
+  customSections: [],
 
   interests: ['Film photography', 'Synths', 'Football', 'Sci-fi novels', 'Cooking', 'Travel', 'Anime', 'Vinyl', 'Hiking', 'Chess'],
 
   contact: {
     email: 'hello@muzie.dev',
     links: [
-      { label: 'GitHub', handle: '@muzie' },
-      { label: 'LinkedIn', handle: 'in/muzie' },
-      { label: 'X / Twitter', handle: '@muzie' },
-      { label: 'Instagram', handle: '@muzie' },
+      { label: 'GitHub', handle: '@muzie', url: '' },
+      { label: 'LinkedIn', handle: 'in/muzie', url: '' },
+      { label: 'X / Twitter', handle: '@muzie', url: '' },
+      { label: 'Instagram', handle: '@muzie', url: '' },
     ],
   },
 };

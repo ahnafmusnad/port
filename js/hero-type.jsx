@@ -7,11 +7,12 @@ function HeroType({ palette, onOpen, active }) {
   const lettersRef = React.useRef([]);
   const stickerRef = React.useRef(null);
   const S = window.SITE;
+  const roles = S.roles.length ? S.roles : [S.name || 'maker'];
   const [hover, setHover] = React.useState(null);
   const [role, setRole] = React.useState(0);
 
   React.useEffect(() => {
-    const t = setInterval(() => setRole(r => (r + 1) % S.roles.length), 1700);
+    const t = setInterval(() => setRole(r => (r + 1) % roles.length), 1700);
     return () => clearInterval(t);
   }, []);
 
@@ -63,17 +64,17 @@ function HeroType({ palette, onOpen, active }) {
     <div className="hero hero-type" ref={wrapRef}>
       <div className="ty-top">
         <div className="ty-intro">
-          <span className="ty-me">Muzie</span> is a{' '}
-          <span className="ty-role-wrap"><span key={role} className="ty-role" style={{ background: Object.values(palette.colors)[role % 7][0], color: Object.values(palette.colors)[role % 7][1] }}>{S.roles[role]}</span></span>
-          <br />who makes things for the internet.
+          <span className="ty-me">{S.name}</span> is a{' '}
+          <span className="ty-role-wrap"><span key={role} className="ty-role" style={{ background: Object.values(palette.colors)[role % 7][0], color: Object.values(palette.colors)[role % 7][1] }}>{roles[role]}</span></span>
+          <br />{S.tagline}
         </div>
         <div className="ty-photo">
-          <image-slot id="photo-type" shape="rounded" radius="999" placeholder="your photo"></image-slot>
+          <image-slot id="photo-type" src={window.MuzieStore?.getMedia('photo-type')} shape="rounded" radius="999" placeholder="your photo"></image-slot>
         </div>
       </div>
       <nav className="ty-list">
         {S.sections.map((s, i) => {
-          const [c, fg] = palette.colors[s.id];
+          const [c, fg] = palette.colors[s.id] || palette.colors.about;
           const on = hover === s.id;
           return (
             <button key={s.id} className={'ty-row' + (on ? ' on' : '')}

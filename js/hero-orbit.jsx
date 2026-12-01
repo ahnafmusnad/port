@@ -6,6 +6,7 @@ function HeroOrbit({ palette, onOpen, active }) {
   const sysRef = React.useRef(null);
   const planetsRef = React.useRef([]);
   const S = window.SITE;
+  const roles = S.roles.length ? S.roles : [S.name || 'maker'];
   const [hover, setHover] = React.useState(null);
   const hoverRef = React.useRef(null);
   hoverRef.current = hover;
@@ -79,7 +80,7 @@ function HeroOrbit({ palette, onOpen, active }) {
   const hs = hover ? S.sections.find(s => s.id === hover) : null;
   return (
     <div className="hero hero-orbit" ref={wrapRef}>
-      <div className="ob-flood" style={{ background: hs ? palette.colors[hs.id][0] : 'transparent', opacity: hs ? 1 : 0 }} />
+      <div className="ob-flood" style={{ background: hs ? (palette.colors[hs.id] || palette.colors.about)[0] : 'transparent', opacity: hs ? 1 : 0 }} />
       <div className="ob-marquee" aria-hidden="true">
         {[0, 1].map(r => (
           <div key={r} className={'ob-row ' + (r ? 'rev' : '')}>
@@ -91,12 +92,12 @@ function HeroOrbit({ palette, onOpen, active }) {
       </div>
       <div className="ob-system" ref={sysRef}>
         <div className="ob-sun">
-          <image-slot id="photo-orbit" shape="circle" placeholder="your photo"></image-slot>
-          <RingText text={`${S.roles.join(' ✱ ')} ✱ `} />
+          <image-slot id="photo-orbit" src={window.MuzieStore?.getMedia('photo-orbit')} shape="circle" placeholder="your photo"></image-slot>
+          <RingText text={`${roles.join(' ✱ ')} ✱ `} />
         </div>
         <div className="ob-ring" />
         {S.sections.map((s, i) => {
-          const [c, fg] = palette.colors[s.id];
+          const [c, fg] = palette.colors[s.id] || palette.colors.about;
           return (
             <button key={s.id} className={'planet planet-' + (i % 3)} ref={el => planetsRef.current[i] = el}
               style={{ background: c, color: fg }} data-cursor="open"
@@ -108,10 +109,10 @@ function HeroOrbit({ palette, onOpen, active }) {
           );
         })}
       </div>
-      <h1 className="ob-name" aria-label="Muzie">
-        {'Muzie'.split('').map((ch, i) => <span key={i} style={{ animationDelay: i * 60 + 'ms' }}>{ch}</span>)}
+      <h1 className="ob-name" aria-label={S.name}>
+        {S.name.split('').map((ch, i) => <span key={i} style={{ animationDelay: i * 60 + 'ms' }}>{ch}</span>)}
       </h1>
-      <div className="ob-hint mono">drag or scroll to spin · hover a planet</div>
+      <div className="ob-hint mono">{S.orbitHint}</div>
     </div>
   );
 }
