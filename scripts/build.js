@@ -3,7 +3,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const output = path.join(root, 'dist');
-const rootFiles = ['Muzie.html', 'admin.html', 'index.html', 'image_slot.js', 'SUPABASE_SETUP.md'];
+const rootFiles = ['Muzie.html', 'admin.html', 'image_slot.js', 'SUPABASE_SETUP.md'];
 const assetDirs = ['css', 'fonts', 'js', 'lib'];
 
 const envUrl = String(process.env.SUPABASE_URL || '').trim();
@@ -25,6 +25,9 @@ fs.mkdirSync(output, { recursive: true });
 for (const file of rootFiles) {
   fs.copyFileSync(path.join(root, file), path.join(output, file));
 }
+// Serve the portfolio itself at Vercel's domain root instead of redirecting
+// visitors to /Muzie.html. Keep the named file too for dashboard previews.
+fs.copyFileSync(path.join(output, 'Muzie.html'), path.join(output, 'index.html'));
 for (const directory of assetDirs) {
   fs.cpSync(path.join(root, directory), path.join(output, directory), { recursive: true });
 }
