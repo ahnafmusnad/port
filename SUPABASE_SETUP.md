@@ -26,7 +26,7 @@ In Vercel **Project → Settings → Environment Variables**, add these two name
 - `SUPABASE_URL`
 - `SUPABASE_PUBLISHABLE_KEY`
 
-The static build injects them into the browser config. The publishable key is intentionally public; do not add a `service_role` key. Redeploy after changing the variables.
+The static build injects them into the browser config and publishes the portfolio itself as the domain root, so visitors can open `https://your-project.vercel.app/` without adding `/Muzie.html`. The named `Muzie.html` route remains available for dashboard previews. The publishable key is intentionally public; do not add a `service_role` key. Redeploy after changing the variables.
 
 ## Run locally
 
